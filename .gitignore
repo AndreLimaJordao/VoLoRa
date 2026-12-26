@@ -1,0 +1,47 @@
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/pyproject.toml
+!/docs/
+/docs/*
+!/docs/volora_icon.svg
+!/docs/volora_icon_dark.svg
+!/docs/bench/
+/docs/bench/*
+!/docs/bench/*.png
+!/volora/
+/volora/**/__pycache__/
+/volora/**/*.py[cod]
+!/firmware/
+/firmware/*
+!/firmware/volora_modem_heltec_v43_r2/
+/firmware/volora_modem_heltec_v43_r2/build/
+/firmware/volora_modem_heltec_v43_r2/*.bin
+/firmware/volora_modem_heltec_v43_r2/*.elf
+/firmware/volora_modem_heltec_v43_r2/*.map
+!/scripts/
+/scripts/*
+!/scripts/volora_tx.py
+!/scripts/volora_rx.py
+# !/scripts/volora_gui.py
+# !/scripts/dual_board_video.py
+# !/scripts/plot_telemetry.py
+!/scripts/train_vq_model.py
+!/scripts/train_klt_bases.py
+
+!/tests/
+/tests/*
+!/tests/test_volora.py
+!/tests/test_cpp_serial_interop.py
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.env
+.env.*
+*.key
+.DS_Store
+Thumbs.db
+desktop.ini

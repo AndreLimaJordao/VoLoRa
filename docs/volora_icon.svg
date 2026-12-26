@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 610 148" width="610" height="148" role="img" aria-label="VoLoRa">
   <defs>
-    <!-- Smooth, fluid 6-blade curved camera iris mask (C1-tangent to inner circle, zero step/gap) -->
     <mask id="shutter-mask">
       <rect width="610" height="232" fill="black"/>
       <circle cx="160" cy="116" r="37.5" fill="white"/>
@@ -16,20 +15,15 @@
     </mask>
   </defs>
 
-  <!-- 'V' of Vo (LoRaWAN cyan #00AEEF) -->
   <path d="M 28 52 L 56 52 L 77 122 L 98 52 L 125 52 L 90 153 L 64 153 Z" fill="#00AEEF"/>
 
-  <!-- First 'o' of Vo: Minimalist Camera Shutter (LoRaWAN cyan #00AEEF) -->
   <circle cx="160" cy="116" r="37.5" fill="#00AEEF" mask="url(#shutter-mask)"/>
 
-  <!-- 'L' of LoRa -->
   <path d="M 224 52 L 250 52 L 250 132 L 298 132 L 298 153 L 224 153 Z" fill="#0A0A0A"/>
 
-  <!-- Second 'o' of LoRa -->
   <path fill="#0A0A0A" fill-rule="evenodd"
         d="M 348 77.5 A 38.5 38.5 0 1 0 348.01 77.5 Z M 348 97 A 18 19 0 1 1 347.99 97 Z"/>
 
-  <!-- 'Ra' of LoRa -->
   <text x="401" y="153" fill="#0A0A0A"
         font-family="Arial, Helvetica, 'Segoe UI', sans-serif"
         font-size="140" font-weight="900" letter-spacing="-3">Ra</text>

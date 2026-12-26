@@ -222,7 +222,7 @@ $$\tilde{C}_{u,v} = \mathop{\mathrm{round}}\!\left(\frac{C_{u,v}}{q \cdot Q_{u,v
 
 They are then scanned in *zig-zag* order and entropy-coded with *Run-Length + Exp-Golomb*. All packets receive uniform RS-FEC protection (EEP).
 
-### 2. `VoLoRa-DCT-UEP`: Two-Layer 2D DCT (Zero Drift)
+### 2. `VoLoRa-DCT-UEP`: Two-Layer 2D DCT
 Applies the same 2D DCT-II $C = D \, R \, D^T$ , partitioning the zig-zag spectrum into two orthogonal bands:
 - **Base** ( $k \in [0, K_B-1]$ , low frequencies): carries global structure and dominant energy, travels with strong RS-FEC, and updates $\hat{X}_t^{\text{ref}}$.
 - **Enhancement** ( $k \in [K_B, K_E-1]$ , mid/high frequencies): carries sharpness and edges in *best-effort*, added only for display ($\hat{X}_t^{\text{disp}}$).
@@ -257,7 +257,7 @@ Instead of projecting onto linear bases, normalizes each block $\mathbf{x} \in \
 
 1. Stage 1 (Base, RS-FEC): $i_1 = \arg\min_j \|\mathbf{z} - \mathbf{c}_{1,j}\|_2^2$, residual $\mathbf{r}_1 = \mathbf{z} - \mathbf{c}_{1,i_1}$
 2. Stage 2 (Enhancement): $i_2 = \arg\min_j \|\mathbf{r}_1 - \mathbf{c}_{2,j}\|_2^2$, residual $\mathbf{r}_2 = \mathbf{r}_1 - \mathbf{c}_{2,i_2}$
-3. Stage 3 (Conditional fine enhancement, flag $b_3 \in \{0,1\}$): activated only when $\|\mathbf{r}_2\|_2$ justifies it, $i_3 = \arg\min_j \|\mathbf{r}_2 - \mathbf{c}_{3,j}\|_2^2$
+3. Stage 3 (Conditional fine enhancement, flag $b_3 \in \{0,1\}$ ): activated only when $\|\mathbf{r}_2\|_2$ justifies it, $i_3 = \arg\min_j \|\mathbf{r}_2 - \mathbf{c}_{3,j}\|_2^2$
 
 Reconstruction is immediate (table lookups and vector addition):
 

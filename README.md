@@ -212,7 +212,7 @@ In scalable (UEP) modes, the temporal reference is updated exclusively by the *B
 $$\hat{X}_t^{\text{ref}} = \hat{X}_{t-1}^{\text{ref}}(\mathbf{v}) + \hat{R}_{\text{base}}, \qquad \hat{X}_t^{\text{disp}} = \hat{X}_t^{\text{ref}} + \hat{R}_{\text{enh}}$$
 
 ### 1. `VoLoRa-DCT (EEP)`: 2D Discrete Cosine Transform
-Splits the frame (or temporal residual $R_t = X_t - \hat{X}_{t-1}(\mathbf{v})$) into $8 \times 8$ blocks and applies the 2D orthonormal DCT-II:
+Splits the frame (or temporal residual $R_t = X_t - \hat{X}_{t-1}(\mathbf{v})$ ) into $8 \times 8$ blocks and applies the 2D orthonormal DCT-II:
 
 $$C = D \, X \, D^T, \qquad D_{u,x} = \alpha(u)\cos\!\left(\frac{(2x+1)u\pi}{16}\right), \quad u,x \in \{0,\dots,7\}$$
 
@@ -223,14 +223,14 @@ $$\tilde{C}_{u,v} = \mathop{\mathrm{round}}\!\left(\frac{C_{u,v}}{q \cdot Q_{u,v
 They are then scanned in *zig-zag* order and entropy-coded with *Run-Length + Exp-Golomb*. All packets receive uniform RS-FEC protection (EEP).
 
 ### 2. `VoLoRa-DCT-UEP`: Two-Layer 2D DCT (Zero Drift)
-Applies the same 2D DCT-II $C = D \, R \, D^T$, partitioning the zig-zag spectrum into two orthogonal bands:
-- **Base** ($k \in [0, K_B-1]$, low frequencies): carries global structure and dominant energy, travels with strong RS-FEC, and updates $\hat{X}_t^{\text{ref}}$.
-- **Enhancement** ($k \in [K_B, K_E-1]$, mid/high frequencies): carries sharpness and edges in *best-effort*, added only for display ($\hat{X}_t^{\text{disp}}$).
+Applies the same 2D DCT-II $C = D \, R \, D^T$ , partitioning the zig-zag spectrum into two orthogonal bands:
+- **Base** ( $k \in [0, K_B-1]$ , low frequencies): carries global structure and dominant energy, travels with strong RS-FEC, and updates $\hat{X}_t^{\text{ref}}$.
+- **Enhancement** ( $k \in [K_B, K_E-1]$ , mid/high frequencies): carries sharpness and edges in *best-effort*, added only for display ($\hat{X}_t^{\text{disp}}$).
 
 ### 3. `VoLoRa-KLT-UEP`: Adaptive Karhunen-Loève Transform (8 Classes)
 Whereas DCT uses fixed cosines, the KLT is the theoretically optimal linear transform for energy compaction of a stationary process, obtained from the eigendecomposition of the covariance matrix $\Sigma = U \Lambda U^T$. Because transmitting $U$ over LoRa is impractical under packet loss, VoLoRa uses *Switched KLT* with 8 orthonormal bases pre-trained on natural photos ( $\{U_c\}_{c=0}^7 \subset \mathbb{R}^{64 \times 64},\; U_c^T U_c = I$ ).
 
-For each vectorized block $\mathbf{x} \in \mathbb{R}^{64}$, the encoder selects the class $c^* \in \{0,\dots,7\}$ (costing only 3 bits/block) that minimizes $K$-term truncation error:
+For each vectorized block $\mathbf{x} \in \mathbb{R}^{64}$ , the encoder selects the class $c^* \in \{0,\dots,7\}$ (costing only 3 bits/block) that minimizes $K$-term truncation error:
 
 $$c^* = \arg\min_{c \in \{0,\dots,7\}} \left\| \mathbf{x} - U_{c,1:K}\, U_{c,1:K}^T \mathbf{x} \right\|_2^2, \qquad \mathbf{y} = U_{c^*}^T \mathbf{x}$$
 
@@ -264,7 +264,7 @@ Reconstruction is immediate (table lookups and vector addition):
 $$\hat{\mathbf{x}} = \mu\mathbf{1} + \sigma \left( \mathbf{c}_{1,i_1} + \mathbf{c}_{2,i_2} + b_3 \, \mathbf{c}_{3,i_3} \right)$$
 
 ### 7. `+ 8 kHz Audio (Universal AV)`: Sparse 1D DCT + VAD on Any Mode
-Multiplexes `DATA_AUDIO` packets (`pkt_type = 6`) on the same TDD link with **any** video mode (`0x01..0x07`). Audio at 8 kHz is segmented with a Hann window $w[n]$ and gated by an energy-based Voice Activity Detector (VAD) ($\text{RMS} > \tau_{\text{VAD}}$, saving airtime during silence). Active frames undergo a 1D DCT-II:
+Multiplexes `DATA_AUDIO` packets (`pkt_type = 6`) on the same TDD link with any video mode (`0x01..0x07`). Audio at 8 kHz is segmented with a Hann window $w[n]$ and gated by an energy-based Voice Activity Detector (VAD) ( $\text{RMS} > \tau_{\text{VAD}}$ , saving airtime during silence). Active frames undergo a 1D DCT-II:
 
 $$A[k] = \alpha(k)\sum_{n=0}^{N-1} w[n]a[n]\cos\!\left(\frac{\pi(2n+1)k}{2N}\right)$$
 

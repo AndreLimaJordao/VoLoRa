@@ -9,13 +9,11 @@
 # VoLoRa
 
 ![Language](https://img.shields.io/badge/language-Python_3.10%2B_%7C_C%2B%2B-blue.svg)
-![Hardware](https://img.shields.io/badge/hardware-Heltec_V4.3_%2F_SX1262-red.svg)
 ![Band](https://img.shields.io/badge/RF-915_MHz_ISM-10b981.svg)
-![FEC](https://img.shields.io/badge/FEC-Cauchy_RS_GF(2%E2%81%B8)-orange.svg)
 ![License](https://img.shields.io/badge/license-Apache_2.0-lightgrey.svg)
 ![Status](https://img.shields.io/badge/status-Active_Development-yellow.svg)
 
-**VoLoRa** (*Video over LoRa*) is a suite of ultra-low-bitrate video and audio CODECs, a loss-tolerant P2P protocol, systematic FEC, and a physical-layer driver/simulator for live video transmission over **915 MHz LoRa**.
+**VoLoRa** (*Video over LoRa®*) is a suite of ultra-low-bitrate video and audio CODECs, a loss-tolerant P2P protocol, systematic FEC, and a physical-layer driver/simulator for live video transmission over **915 MHz LoRa**.
 
 ---
 
@@ -155,52 +153,66 @@ python tests/test_cpp_serial_interop.py
 
 ---
 
-## Real-Hardware OTA Benchmark (915 MHz, 2.2 m LOS)
+## Real-Hardware OTA Benchmark
 
-End-to-end live over-the-air tests executed on **two Heltec WiFi LoRa 32 V4.3 (SX1262)** boards placed **220 cm apart in unobstructed indoor Line-of-Sight (LOS)**, transmitting royalty-free uncompressed benchmark sequences from [Xiph.org Derf's Test Media Collection](https://media.xiph.org/video/derf/) (`Foreman` and `Coastguard`, `160×112 YCbCr 4:2:0`).
+End-to-end live over-the-air tests executed on two Heltec WiFi LoRa 32 V4.3 (SX1262) boards placed 220 cm apart in unobstructed indoor Line-of-Sight (LOS), transmitting uncompressed benchmark sequences from [Xiph.org Derf's Test Media Collection](https://media.xiph.org/video/derf/) (`Foreman` and `Coastguard`, `160×112 YCbCr 4:2:0`).
 
-- **RF Configuration:** `915.25 MHz` · `P0_SF5_BW500` (`SF5`, `BW 500 kHz`) · `+2 dBm` SX1262 drive (`KCT8103L FEM` active) · `25%` Cauchy RS-FEC · TDD `CTRL_FB` every 3 frames.
-- **Measurement Protocol:** 24 frames transmitted per run; PSNR and SSIM are averaged in **steady state (post-warmup, frames 13–24)** and screenshots are captured post-warmup.
+- **RF Configuration:** `915.25 MHz`, `P0_SF5_BW500` (`SF5`, `BW 500 kHz`), `+2 dBm` SX1262 drive (`KCT8103L FEM` active), `25%` Cauchy RS-FEC, TDD `CTRL_FB` every 3 frames.
+- **Measurement Protocol:** 30 frames transmitted per run (`12` warm-up + `18` steady-state); PSNR and SSIM are averaged in steady state (post-warmup, frames 13–30) and both the animated GIFs and static snapshots below capture the post-warmup sequence.
 
 ### 1. Foreman (Xiph.org) — All 6 CODEC Modes + Full Stack (`ROI + AV + ChaCha20`)
 
 <p align="center">
-  <img src="docs/bench/foreman_220cm_ota.png" alt="VoLoRa Real 915 MHz OTA Benchmark - Foreman" width="900" />
+  <img src="docs/bench/foreman_220cm_ota.gif" alt="VoLoRa Real 915 MHz OTA Benchmark (Animated) - Foreman" width="900" />
 </p>
+
+<details>
+<summary>Static post-warmup snapshot (PNG)</summary>
+<p align="center">
+  <img src="docs/bench/foreman_220cm_ota.png" alt="VoLoRa Real 915 MHz OTA Benchmark (Static) - Foreman" width="900" />
+</p>
+</details>
 
 | Mode | RX Frames | Avg RSSI / SNR | Steady PSNR | Steady SSIM | Achieved FPS | OTA Rate | FEC Rec. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **VoLoRa-DCT (EEP)** | 24 / 24 | `-32.0 dBm` / `+9.00 dB` | `28.61 dB` | `0.867` | **3.08 fps** | `19.6 kbps` | `0` |
-| **VoLoRa-DCT-UEP** | 24 / 24 | `-32.0 dBm` / `+9.25 dB` | `28.37 dB` | `0.860` | `2.74 fps` | `27.1 kbps` | `0` |
-| **VoLoRa-KLT-UEP** | 24 / 24 | `-32.0 dBm` / `+8.50 dB` | **29.21 dB** | `0.877` | `2.78 fps` | `27.1 kbps` | `0` |
-| **VoLoRa-Wavelet-UEP** | 24 / 24 | `-32.0 dBm` / `+8.75 dB` | `27.14 dB` | `0.818` | `2.56 fps` | `29.1 kbps` | `0` |
-| **VoLoRa-Wavelet-Compact** | 24 / 24 | `-35.0 dBm` / `+8.50 dB` | `27.54 dB` | `0.836` | `2.59 fps` | `28.9 kbps` | `1` |
-| **VoLoRa-Neural-VQ (RVQ-3)** | 24 / 24 | `-33.0 dBm` / `+8.00 dB` | `28.95 dB` | **0.884** | `2.72 fps` | `30.1 kbps` | `0` |
-| **KLT-UEP + ROI + AV + ChaCha20** | 24 / 24 (+24 audio) | `-31.0 dBm` / `+9.00 dB` | `29.11 dB` | `0.868` | *(audio-paced)* | `24/24 pkts` | `0` |
+| **VoLoRa-DCT (EEP)** | 30 / 30 | `-37.0 dBm` / `+9.25 dB` | `28.59 dB` | `0.869` | **2.96 fps** | `19.1 kbps` | `1` |
+| **VoLoRa-DCT-UEP** | 30 / 30 | `-37.0 dBm` / `+8.00 dB` | `28.08 dB` | `0.857` | `2.72 fps` | `26.9 kbps` | `0` |
+| **VoLoRa-KLT-UEP** | 30 / 30 | `-37.0 dBm` / `+9.25 dB` | **28.87 dB** | `0.873` | `2.84 fps` | `27.6 kbps` | `0` |
+| **VoLoRa-Wavelet-UEP** | 30 / 30 | `-38.0 dBm` / `+9.00 dB` | `26.71 dB` | `0.808` | `2.57 fps` | `28.4 kbps` | `2` |
+| **VoLoRa-Wavelet-Compact** | 30 / 30 | `-38.0 dBm` / `+9.25 dB` | `27.14 dB` | `0.827` | `2.56 fps` | `28.2 kbps` | `1` |
+| **VoLoRa-Neural-VQ (RVQ-3)** | 30 / 30 | `-37.0 dBm` / `+9.25 dB` | `28.56 dB` | **0.884** | `2.50 fps` | `27.7 kbps` | `0` |
+| **KLT-UEP + ROI + AV + ChaCha20** | 30 / 30 (+30 audio) | `-38.0 dBm` / `+9.00 dB` | `28.33 dB` | `0.859` | `2.55 fps` | `25.1 kbps` | `0` |
 
 ### 2. Coastguard (Xiph.org) — Textured Water & Panning Motion
 
 <p align="center">
-  <img src="docs/bench/coastguard_220cm_ota.png" alt="VoLoRa Real 915 MHz OTA Benchmark - Coastguard" width="900" />
+  <img src="docs/bench/coastguard_220cm_ota.gif" alt="VoLoRa Real 915 MHz OTA Benchmark (Animated) - Coastguard" width="900" />
 </p>
 
-| Mode | RX Frames | Avg RSSI / SNR | Steady PSNR | Steady SSIM | Achieved FPS | OTA Rate |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **VoLoRa-KLT-UEP** | 24 / 24 | `-32.0 dBm` / `+7.50 dB` | **28.74 dB** | **0.821** | `2.78 fps` | `28.4 kbps` |
-| **VoLoRa-Wavelet-Compact** | 24 / 24 | `-31.0 dBm` / `+8.50 dB` | `26.82 dB` | `0.776` | **2.82 fps** | `28.9 kbps` |
-| **VoLoRa-Neural-VQ (RVQ-3)** | 24 / 24 | `-33.0 dBm` / `+8.25 dB` | `28.42 dB` | `0.815` | `2.49 fps` | `27.7 kbps` |
+<details>
+<summary>Static post-warmup snapshot (PNG)</summary>
+<p align="center">
+  <img src="docs/bench/coastguard_220cm_ota.png" alt="VoLoRa Real 915 MHz OTA Benchmark (Static) - Coastguard" width="900" />
+</p>
+</details>
+
+| Mode | RX Frames | Avg RSSI / SNR | Steady PSNR | Steady SSIM | Achieved FPS | OTA Rate | FEC Rec. |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **VoLoRa-KLT-UEP** | 30 / 30 | `-38.0 dBm` / `+8.75 dB` | **28.31 dB** | `0.809` | **2.81 fps** | `28.4 kbps` | `1` |
+| **VoLoRa-Wavelet-Compact** | 30 / 30 | `-37.0 dBm` / `+8.50 dB` | `26.30 dB` | `0.762` | `2.75 fps` | `28.5 kbps` | `0` |
+| **VoLoRa-Neural-VQ (RVQ-3)** | 30 / 30 | `-37.0 dBm` / `+9.00 dB` | `28.15 dB` | **0.819** | `2.55 fps` | `28.2 kbps` | `0` |
 
 ---
 
 ## Mathematical Foundations of the CODEC Modes
 
 All modes share the same objective: representing a luminance frame $X_t \in \mathbb{R}^{H \times W}$ (and optional 4:2:0 chrominance $C_b, C_r$) within an extreme bit budget over a lossy channel while keeping OTA packets strictly independent (MTU = 255 B).
-In scalable (**UEP**) modes, the temporal reference is updated exclusively by the *Base* layer (protected by *RS-FEC* in $\text{GF}(2^8)$), guaranteeing zero drift if the *Enhancement* layer is lost:
+In scalable (UEP) modes, the temporal reference is updated exclusively by the *Base* layer (protected by *RS-FEC* in $\text{GF}(2^8)$), guaranteeing zero drift if the *Enhancement* layer is lost:
 
 $$\hat{X}_t^{\text{ref}} = \hat{X}_{t-1}^{\text{ref}}(\mathbf{v}) + \hat{R}_{\text{base}}, \qquad \hat{X}_t^{\text{disp}} = \hat{X}_t^{\text{ref}} + \hat{R}_{\text{enh}}$$
 
 ### 1. `VoLoRa-DCT (EEP)`: 2D Discrete Cosine Transform
-Splits the frame (or temporal residual $R_t = X_t - \hat{X}_{t-1}(\mathbf{v})$) into $8 \times 8$ blocks and applies the **2D orthonormal DCT-II**:
+Splits the frame (or temporal residual $R_t = X_t - \hat{X}_{t-1}(\mathbf{v})$) into $8 \times 8$ blocks and applies the 2D orthonormal DCT-II:
 
 $$C = D \, X \, D^T, \qquad D_{u,x} = \alpha(u)\cos\!\left(\frac{(2x+1)u\pi}{16}\right), \quad u,x \in \{0,\dots,7\}$$
 
@@ -208,7 +220,7 @@ Coefficients are quantized by a perceptual matrix $Q$ scaled by $q$:
 
 $$\tilde{C}_{u,v} = \operatorname{round}\!\left(\frac{C_{u,v}}{q \cdot Q_{u,v}}\right)$$
 
-They are then scanned in **zig-zag** order and entropy-coded with *Run-Length + Exp-Golomb*. All packets receive uniform RS-FEC protection (**EEP**).
+They are then scanned in *zig-zag* order and entropy-coded with *Run-Length + Exp-Golomb*. All packets receive uniform RS-FEC protection (EEP).
 
 ### 2. `VoLoRa-DCT-UEP`: Two-Layer 2D DCT (Zero Drift)
 Applies the same 2D DCT-II $C = D \, R \, D^T$, partitioning the zig-zag spectrum into two orthogonal bands:
@@ -216,9 +228,9 @@ Applies the same 2D DCT-II $C = D \, R \, D^T$, partitioning the zig-zag spectru
 - **Enhancement** ($k \in [K_B, K_E-1]$, mid/high frequencies): carries sharpness and edges in *best-effort*, added only for display ($\hat{X}_t^{\text{disp}}$).
 
 ### 3. `VoLoRa-KLT-UEP`: Adaptive Karhunen-Loève Transform (8 Classes)
-Whereas DCT uses fixed cosines, the **KLT** is the **theoretically optimal** linear transform for energy compaction of a stationary process, obtained from the eigendecomposition of the covariance matrix $\Sigma = U \Lambda U^T$. Because transmitting $U$ over LoRa is impractical under packet loss, VoLoRa uses **Switched KLT** with 8 orthonormal bases pre-trained on natural photos ($\{U_c\}_{c=0}^7 \subset \mathbb{R}^{64 \times 64},\; U_c^T U_c = I$).
+Whereas DCT uses fixed cosines, the KLT is the theoretically optimal linear transform for energy compaction of a stationary process, obtained from the eigendecomposition of the covariance matrix $\Sigma = U \Lambda U^T$. Because transmitting $U$ over LoRa is impractical under packet loss, VoLoRa uses *Switched KLT* with 8 orthonormal bases pre-trained on natural photos ($\{U_c\}_{c=0}^7 \subset \mathbb{R}^{64 \times 64},\; U_c^T U_c = I$).
 
-For each vectorized block $\mathbf{x} \in \mathbb{R}^{64}$, the encoder selects the class $c^* \in \{0,\dots,7\}$ (costing only **3 bits/block**) that minimizes $K$-term truncation error:
+For each vectorized block $\mathbf{x} \in \mathbb{R}^{64}$, the encoder selects the class $c^* \in \{0,\dots,7\}$ (costing only 3 bits/block) that minimizes $K$-term truncation error:
 
 $$c^* = \arg\min_{c \in \{0,\dots,7\}} \left\| \mathbf{x} - U_{c,1:K}\, U_{c,1:K}^T \mathbf{x} \right\|_2^2, \qquad \mathbf{y} = U_{c^*}^T \mathbf{x}$$
 
@@ -226,45 +238,43 @@ $$c^* = \arg\min_{c \in \{0,\dots,7\}} \left\| \mathbf{x} - U_{c,1:K}\, U_{c,1:K
 - **Enhancement** (*best-effort*): components $(y_6,\dots,y_{23})$ + `zlib` compression.
 
 ### 4. `VoLoRa-Wavelet-UEP`: CDF 5/3 Lifting DWT
-Applies the separable **CDF 5/3 Discrete Wavelet Transform** (*LeGall 5/3*) on $16 \times 16$ tiles using integer *lifting* (reversible and free of $8 \times 8$ blocking artifacts):
+Applies the separable CDF 5/3 Discrete Wavelet Transform (*LeGall 5/3*) on $16 \times 16$ tiles using integer *lifting* (reversible and free of $8 \times 8$ blocking artifacts):
 
 $$d[n] = x[2n+1] - \left\lfloor \frac{x[2n] + x[2n+2]}{2} \right\rfloor \quad \text{(detail / high-pass)}$$
 
 $$s[n] = x[2n] + \left\lfloor \frac{d[n-1] + d[n] + 2}{4} \right\rfloor \quad \text{(approximation / low-pass)}$$
 
-Multiresolution decomposition splits each tile into $LL_2$ (coarse structure) and $LH, HL, HH$ (horizontal, vertical, and diagonal details). **Base** encodes $LL$ (+ intra-packet spatial prediction) with RS-FEC; **Enhancement** encodes fine detail subbands in *best-effort*.
+Multiresolution decomposition splits each tile into $LL_2$ (coarse structure) and $LH, HL, HH$ (horizontal, vertical, and diagonal details). **Base** encodes $LL$ (+ intra-packet spatial prediction) with RS-FEC, **Enhancement** encodes fine detail subbands in *best-effort*.
 
 ### 5. `VoLoRa-Wavelet-Compact`: CDF 5/3 + GMC + Continuous Bit-Packing
 Keeps the CDF 5/3 decomposition of `Wavelet-UEP` and removes bit waste with three refinements:
-1. **Global Motion Compensation (GMC)**: estimates a global vector $\mathbf{g} = (\Delta x, \Delta y)$ for the entire frame before local diamond search ($\delta\mathbf{v}$), minimizing residual energy $R_t = X_t - \hat{X}_{t-1}(\mathbf{g} + \delta\mathbf{v})$.
-2. **Continuous bit-packing + `zlib` (LZ77/Huffman)**: removes byte-alignment padding across tiles inside each MTU packet.
-3. **Dynamic budget + deblocking**: reallocates bits by tile variance and smooths tile seams at the receiver.
+1. Global Motion Compensation (GMC): estimates a global vector $\mathbf{g} = (\Delta x, \Delta y)$ for the entire frame before local diamond search ($\delta\mathbf{v}$), minimizing residual energy $R_t = X_t - \hat{X}_{t-1}(\mathbf{g} + \delta\mathbf{v})$.
+2. Continuous bit-packing + `zlib` (LZ77/Huffman): removes byte-alignment padding across tiles inside each MTU packet.
+3. Dynamic budget + deblocking: reallocates bits by tile variance and smooths tile seams at the receiver.
 
 ### 6. `VoLoRa-Neural-VQ (RVQ-3)`: 3-Stage Residual Vector Quantization
-Instead of projecting onto linear bases, normalizes each block $\mathbf{x} \in \mathbb{R}^{64}$ by its mean $\mu$ and standard deviation $\sigma = \frac{1}{8}\|\mathbf{x} - \mu\mathbf{1}\|_2$, producing the normalized shape $\mathbf{z} = (\mathbf{x} - \mu\mathbf{1})/\sigma$. This shape is approximated as the sum of up to **3 codewords** learned offline via K-Means++ in 3 codebooks $\mathcal{C}_1, \mathcal{C}_2, \mathcal{C}_3 \subset \mathbb{R}^{64}$ ($|\mathcal{C}_s| = 256$, i.e., 8 bits/stage):
+Instead of projecting onto linear bases, normalizes each block $\mathbf{x} \in \mathbb{R}^{64}$ by its mean $\mu$ and standard deviation $\sigma = \frac{1}{8}\|\mathbf{x} - \mu\mathbf{1}\|_2$, producing the normalized shape $\mathbf{z} = (\mathbf{x} - \mu\mathbf{1})/\sigma$. This shape is approximated as the sum of up to 3 codewords learned offline via K-Means++ in 3 codebooks $\mathcal{C}_1, \mathcal{C}_2, \mathcal{C}_3 \subset \mathbb{R}^{64}$ ($|\mathcal{C}_s| = 256$, i.e., 8 bits/stage):
 
-1. **Stage 1 (Base, RS-FEC)**: $i_1 = \arg\min_j \|\mathbf{z} - \mathbf{c}_{1,j}\|_2^2$, residual $\mathbf{r}_1 = \mathbf{z} - \mathbf{c}_{1,i_1}$
-2. **Stage 2 (Enhancement)**: $i_2 = \arg\min_j \|\mathbf{r}_1 - \mathbf{c}_{2,j}\|_2^2$, residual $\mathbf{r}_2 = \mathbf{r}_1 - \mathbf{c}_{2,i_2}$
-3. **Stage 3 (Conditional fine enhancement, flag $b_3 \in \{0,1\}$)**: activated only when $\|\mathbf{r}_2\|_2$ justifies it, $i_3 = \arg\min_j \|\mathbf{r}_2 - \mathbf{c}_{3,j}\|_2^2$
+1. Stage 1 (Base, RS-FEC): $i_1 = \arg\min_j \|\mathbf{z} - \mathbf{c}_{1,j}\|_2^2$, residual $\mathbf{r}_1 = \mathbf{z} - \mathbf{c}_{1,i_1}$
+2. Stage 2 (Enhancement): $i_2 = \arg\min_j \|\mathbf{r}_1 - \mathbf{c}_{2,j}\|_2^2$, residual $\mathbf{r}_2 = \mathbf{r}_1 - \mathbf{c}_{2,i_2}$
+3. Stage 3 (Conditional fine enhancement, flag $b_3 \in \{0,1\}$): activated only when $\|\mathbf{r}_2\|_2$ justifies it, $i_3 = \arg\min_j \|\mathbf{r}_2 - \mathbf{c}_{3,j}\|_2^2$
 
 Reconstruction is immediate (table lookups and vector addition):
 
 $$\hat{\mathbf{x}} = \mu\mathbf{1} + \sigma \left( \mathbf{c}_{1,i_1} + \mathbf{c}_{2,i_2} + b_3 \, \mathbf{c}_{3,i_3} \right)$$
 
-Because each block reduces to short 8-bit indices without heavy entropy coding, RVQ-3 achieves the **highest FPS** and excels in **fast-motion** scenes where temporal predictors degrade.
-
 ### 7. `+ 8 kHz Audio (Universal AV)`: Sparse 1D DCT + VAD on Any Mode
-Multiplexes `DATA_AUDIO` packets (`pkt_type = 6`) on the same TDD link with **any** video mode (`0x01..0x07`). Audio at 8 kHz is segmented with a Hann window $w[n]$ and gated by an energy-based **Voice Activity Detector (VAD)** ($\text{RMS} > \tau_{\text{VAD}}$, saving airtime during silence). Active frames undergo a **1D DCT-II**:
+Multiplexes `DATA_AUDIO` packets (`pkt_type = 6`) on the same TDD link with **any** video mode (`0x01..0x07`). Audio at 8 kHz is segmented with a Hann window $w[n]$ and gated by an energy-based Voice Activity Detector (VAD) ($\text{RMS} > \tau_{\text{VAD}}$, saving airtime during silence). Active frames undergo a 1D DCT-II:
 
 $$A[k] = \alpha(k)\sum_{n=0}^{N-1} w[n]a[n]\cos\!\left(\frac{\pi(2n+1)k}{2N}\right)$$
 
-Only the **Top-$K$ spectral peaks** $(k_m, \hat{A}[k_m])$ are quantized and transmitted (~2.4–4.8 kbps), reconstructed at the receiver via 1D IDCT + *Overlap-Add* (OLA).
+Only the Top-$K$ spectral peaks $(k_m, \hat{A}[k_m])$ are quantized and transmitted (~2.4–4.8 kbps), reconstructed at the receiver via 1D IDCT + *Overlap-Add* (OLA).
 
 ---
 
 ## Embedded Protocol & Header Standard (`VoLoRa-Wire`)
 
-To support future **fully embedded** implementations (e.g., DVP/MIPI camera connected directly to ESP32-S3, STM32H7, RP2350, or SoCs with SX1262/LR1121 without a host PC), the protocol defines a *little-endian*, fixed-size, *zero-heap* binary wire format bounded by the 255-byte physical MTU of the SX1262.
+To support future fully embedded implementations (e.g., DVP/MIPI camera connected directly to ESP32-S3, STM32H7, RP2350, or SoCs with SX1262/LR1121 without a host PC), the protocol defines a *little-endian*, fixed-size, *zero-heap* binary wire format bounded by the 255-byte physical MTU of the SX1262.
 
 ### 1. Common OTA Header `v1` (8 bytes) and `v2` Extension (10 bytes)
 

@@ -10,6 +10,7 @@
 !/docs/bench/
 /docs/bench/*
 !/docs/bench/*.png
+!/docs/bench/*.gif
 !/volora/
 /volora/**/__pycache__/
 /volora/**/*.py[cod]

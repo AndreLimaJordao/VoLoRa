@@ -207,7 +207,7 @@ End-to-end live over-the-air tests executed on two Heltec WiFi LoRa 32 V4.3 (SX1
 ## Mathematical Foundations of the CODEC Modes
 
 All modes share the same objective: representing a luminance frame $X_t \in \mathbb{R}^{H \times W}$ (and optional 4:2:0 chrominance $C_b, C_r$) within an extreme bit budget over a lossy channel while keeping OTA packets strictly independent (MTU = 255 B).
-In scalable (UEP) modes, the temporal reference is updated exclusively by the *Base* layer (protected by *RS-FEC* in $\text{GF}(2^8)$), guaranteeing zero drift if the *Enhancement* layer is lost:
+In scalable (UEP) modes, the temporal reference is updated exclusively by the *Base* layer (protected by *RS-FEC* in $\text{GF}(2^8)$ ), guaranteeing no drift if the *Enhancement* layer is lost:
 
 $$\hat{X}_t^{\text{ref}} = \hat{X}_{t-1}^{\text{ref}}(\mathbf{v}) + \hat{R}_{\text{base}}, \qquad \hat{X}_t^{\text{disp}} = \hat{X}_t^{\text{ref}} + \hat{R}_{\text{enh}}$$
 
@@ -228,13 +228,13 @@ Applies the same 2D DCT-II $C = D \, R \, D^T$, partitioning the zig-zag spectru
 - **Enhancement** ($k \in [K_B, K_E-1]$, mid/high frequencies): carries sharpness and edges in *best-effort*, added only for display ($\hat{X}_t^{\text{disp}}$).
 
 ### 3. `VoLoRa-KLT-UEP`: Adaptive Karhunen-Loève Transform (8 Classes)
-Whereas DCT uses fixed cosines, the KLT is the theoretically optimal linear transform for energy compaction of a stationary process, obtained from the eigendecomposition of the covariance matrix $\Sigma = U \Lambda U^T$. Because transmitting $U$ over LoRa is impractical under packet loss, VoLoRa uses *Switched KLT* with 8 orthonormal bases pre-trained on natural photos ($\{U_c\}_{c=0}^7 \subset \mathbb{R}^{64 \times 64},\; U_c^T U_c = I$).
+Whereas DCT uses fixed cosines, the KLT is the theoretically optimal linear transform for energy compaction of a stationary process, obtained from the eigendecomposition of the covariance matrix $\Sigma = U \Lambda U^T$. Because transmitting $U$ over LoRa is impractical under packet loss, VoLoRa uses *Switched KLT* with 8 orthonormal bases pre-trained on natural photos ( $\{U_c\}_{c=0}^7 \subset \mathbb{R}^{64 \times 64},\; U_c^T U_c = I$ ).
 
 For each vectorized block $\mathbf{x} \in \mathbb{R}^{64}$, the encoder selects the class $c^* \in \{0,\dots,7\}$ (costing only 3 bits/block) that minimizes $K$-term truncation error:
 
 $$c^* = \arg\min_{c \in \{0,\dots,7\}} \left\| \mathbf{x} - U_{c,1:K}\, U_{c,1:K}^T \mathbf{x} \right\|_2^2, \qquad \mathbf{y} = U_{c^*}^T \mathbf{x}$$
 
-- **Base** (RS-FEC): class indices $c^*$ + top 6 principal components $(y_0,\dots,y_5)$ → updates the reference.
+- **Base** (RS-FEC): class indices $c^*$ + top 6 principal components $(y_0,\dots,y_5)$ updates the reference.
 - **Enhancement** (*best-effort*): components $(y_6,\dots,y_{23})$ + `zlib` compression.
 
 ### 4. `VoLoRa-Wavelet-UEP`: CDF 5/3 Lifting DWT
@@ -248,12 +248,12 @@ Multiresolution decomposition splits each tile into $LL_2$ (coarse structure) an
 
 ### 5. `VoLoRa-Wavelet-Compact`: CDF 5/3 + GMC + Continuous Bit-Packing
 Keeps the CDF 5/3 decomposition of `Wavelet-UEP` and removes bit waste with three refinements:
-1. Global Motion Compensation (GMC): estimates a global vector $\mathbf{g} = (\Delta x, \Delta y)$ for the entire frame before local diamond search ($\delta\mathbf{v}$), minimizing residual energy $R_t = X_t - \hat{X}_{t-1}(\mathbf{g} + \delta\mathbf{v})$.
+1. Global Motion Compensation (GMC): estimates a global vector $\mathbf{g} = (\Delta x, \Delta y)$ for the entire frame before local diamond search ( $\delta\mathbf{v}$ ), minimizing residual energy $R_t = X_t - \hat{X}_{t-1}(\mathbf{g} + \delta\mathbf{v})$ .
 2. Continuous bit-packing + `zlib` (LZ77/Huffman): removes byte-alignment padding across tiles inside each MTU packet.
 3. Dynamic budget + deblocking: reallocates bits by tile variance and smooths tile seams at the receiver.
 
 ### 6. `VoLoRa-Neural-VQ (RVQ-3)`: 3-Stage Residual Vector Quantization
-Instead of projecting onto linear bases, normalizes each block $\mathbf{x} \in \mathbb{R}^{64}$ by its mean $\mu$ and standard deviation $\sigma = \frac{1}{8}\|\mathbf{x} - \mu\mathbf{1}\|_2$, producing the normalized shape $\mathbf{z} = (\mathbf{x} - \mu\mathbf{1})/\sigma$. This shape is approximated as the sum of up to 3 codewords learned offline via K-Means++ in 3 codebooks $\mathcal{C}_1, \mathcal{C}_2, \mathcal{C}_3 \subset \mathbb{R}^{64}$ ($|\mathcal{C}_s| = 256$, i.e., 8 bits/stage):
+Instead of projecting onto linear bases, normalizes each block $\mathbf{x} \in \mathbb{R}^{64}$ by its mean $\mu$ and standard deviation $\sigma = \frac{1}{8}\|\mathbf{x} - \mu\mathbf{1}\|_2$ , producing the normalized shape $\mathbf{z} = (\mathbf{x} - \mu\mathbf{1})/\sigma$. This shape is approximated as the sum of up to 3 codewords learned offline via K-Means++ in 3 codebooks $\mathcal{C}_1, \mathcal{C}_2, \mathcal{C}_3 \subset \mathbb{R}^{64}$ ($|\mathcal{C}_s| = 256$ , i.e., 8 bits/stage):
 
 1. Stage 1 (Base, RS-FEC): $i_1 = \arg\min_j \|\mathbf{z} - \mathbf{c}_{1,j}\|_2^2$, residual $\mathbf{r}_1 = \mathbf{z} - \mathbf{c}_{1,i_1}$
 2. Stage 2 (Enhancement): $i_2 = \arg\min_j \|\mathbf{r}_1 - \mathbf{c}_{2,j}\|_2^2$, residual $\mathbf{r}_2 = \mathbf{r}_1 - \mathbf{c}_{2,i_2}$

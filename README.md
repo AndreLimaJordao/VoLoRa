@@ -218,7 +218,7 @@ $$C = D \, X \, D^T, \qquad D_{u,x} = \alpha(u)\cos\!\left(\frac{(2x+1)u\pi}{16}
 
 Coefficients are quantized by a perceptual matrix $Q$ scaled by $q$:
 
-$$\tilde{C}_{u,v} = \operatorname{round}\!\left(\frac{C_{u,v}}{q \cdot Q_{u,v}}\right)$$
+$$\tilde{C}_{u,v} = \mathop{\mathrm{round}}\!\left(\frac{C_{u,v}}{q \cdot Q_{u,v}}\right)$$
 
 They are then scanned in *zig-zag* order and entropy-coded with *Run-Length + Exp-Golomb*. All packets receive uniform RS-FEC protection (EEP).
 
